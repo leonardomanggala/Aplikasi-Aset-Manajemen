@@ -101,7 +101,7 @@ export default function Login({ users, onLoginSuccess, appLogo }: LoginProps) {
               <img src={logoSrc} alt="Logo Paroki" className="h-full w-full object-contain dark:brightness-0 dark:invert" />
             </div>
             <div className="space-y-2">
-              <CardTitle className="text-3xl font-semibold tracking-tight sm:text-4xl">
+              <CardTitle className="text-2xl font-semibold tracking-tight sm:text-3xl">
                 Selamat Datang
               </CardTitle>
               <CardDescription className="text-sm leading-6">
