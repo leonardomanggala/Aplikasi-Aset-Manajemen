@@ -62,7 +62,7 @@ export default function Login({ users, onLoginSuccess, appLogo }: LoginProps) {
         <div className="absolute inset-0 z-20 bg-gradient-to-t from-black/65 via-black/10 to-transparent dark:from-black/45 dark:via-black/5" />
         <div className="absolute inset-0 z-30 flex flex-col justify-between p-10 text-white xl:p-14">
           <div className="flex items-center gap-3">
-            <div className="flex size-11 items-center justify-center rounded-xl border border-white/20 bg-white/10 p-2 backdrop-blur">
+            <div className="flex size-11 items-center justify-center rounded-xl border border-white bg-white/10 p-2 backdrop-blur">
               <img src={logoSrc} alt="" className="h-full w-full object-contain dark:brightness-0 dark:invert" />
             </div>
             <div>
@@ -97,12 +97,12 @@ export default function Login({ users, onLoginSuccess, appLogo }: LoginProps) {
       <section className="flex min-h-screen items-center justify-center bg-background px-5 py-10 sm:px-8">
         <Card className="w-full max-w-[420px] border-border/80 bg-card shadow-lg shadow-foreground/5">
           <CardHeader className="space-y-5">
-            <div className="flex size-12 items-center justify-center rounded-xl border border-border bg-muted p-2.5 lg:hidden">
+            <div className="flex size-12 items-center justify-center rounded-xl border border-white bg-muted p-2.5 lg:hidden">
               <img src={logoSrc} alt="Logo Paroki" className="h-full w-full object-contain dark:brightness-0 dark:invert" />
             </div>
             <div className="space-y-2">
-              <CardTitle className="text-2xl font-semibold tracking-tight">
-                Selamat datang
+              <CardTitle className="text-3xl font-semibold tracking-tight sm:text-4xl">
+                Selamat Datang
               </CardTitle>
               <CardDescription className="text-sm leading-6">
                 Masuk menggunakan akun Anda untuk melanjutkan ke workspace aset.
