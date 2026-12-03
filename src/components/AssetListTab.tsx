@@ -255,6 +255,8 @@ export default function AssetListTab({
       uraian: '',
       qty: 1,
       satuan: 'pcs',
+      kategoriAset: 'bergerak',
+      bidang: '',
       tanggalPerolehan: new Date().toISOString().split('T')[0],
       hargaPembelian: 10000000,
       jenisAset: defaultCat,
