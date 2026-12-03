@@ -542,6 +542,12 @@ html:not(.dark) .shadcn-sidebar {
   --sidebar-border: #e2e8f0;
 }
 html:not(.dark) .shadcn-sidebar .sidebar-footer { background: #f8fafc !important; }
+
+/* Keep the dark login surface visually continuous with the application shell. */
+html.dark #login-container,
+html.dark #login-container .bg-card {
+  background-color: #141418 !important;
+}
 html:not(.dark) .shadcn-sidebar .sidebar-menu-description { color: #64748b !important; }
 html:not(.dark) .shadcn-sidebar nav > button[class*="bg-primary-500/10"] {
   background: #2B4C3C !important;
