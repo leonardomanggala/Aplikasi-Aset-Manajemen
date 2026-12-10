@@ -88,7 +88,7 @@ export default function Login({ users, onLoginSuccess, appLogo }: LoginProps) {
             </div>
 
             <p className="text-xs text-white/60">
-              © {new Date().getFullYear()} Tim Aset Paroki
+              © {new Date().getFullYear()} Tim Bidang Rumah Tangga
             </p>
           </div>
         </div>
@@ -184,7 +184,7 @@ export default function Login({ users, onLoginSuccess, appLogo }: LoginProps) {
             </form>
 
             <p className="mt-8 text-center text-xs text-muted-foreground">
-              © {new Date().getFullYear()} Diberdayakan oleh Tim Aset Paroki
+              © {new Date().getFullYear()} Diberdayakan oleh Tim Bidang Rumah Tangga
             </p>
           </CardContent>
         </Card>
