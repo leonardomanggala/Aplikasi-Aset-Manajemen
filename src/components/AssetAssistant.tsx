@@ -1,6 +1,7 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Search, Sparkles, X, ArrowRight, AlertTriangle } from 'lucide-react';
 import { Asset, formatRupiah } from '../types';
+import { Dialog, DialogContent, DialogOverlay, DialogTitle } from './ui/dialog';
 
 interface AssetAssistantProps {
   assets: Asset[];
@@ -17,6 +18,37 @@ const normalize = (value: unknown) => String(value ?? '').toLowerCase().normaliz
 
 export default function AssetAssistant({ assets, jenisAsetMap, letakRuangMap, bidangMap, onSelectAsset, onClose }: AssetAssistantProps) {
   const [query, setQuery] = useState('');
+  const dialogRef = useRef<HTMLElement>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
+
+  const handleDialogKeyDown = (event: React.KeyboardEvent<HTMLElement>) => {
+    if (event.key !== 'Tab' || !dialogRef.current) return;
+    const focusable = Array.from(dialogRef.current.querySelectorAll<HTMLElement>('button, input, [href], select, textarea, [tabindex]:not([tabindex="-1"])'))
+      .filter(element => !element.hasAttribute('disabled'));
+    if (focusable.length === 0) return;
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
+  };
+
+  useEffect(() => {
+    previousFocusRef.current = document.activeElement as HTMLElement | null;
+    dialogRef.current?.focus();
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose();
+    };
+    document.addEventListener('keydown', handleEscape);
+    return () => {
+      document.removeEventListener('keydown', handleEscape);
+      previousFocusRef.current?.focus?.();
+    };
+  }, [onClose]);
 
   const result = useMemo(() => {
     const normalizedQuery = normalize(query.trim());
@@ -46,12 +78,19 @@ export default function AssetAssistant({ assets, jenisAsetMap, letakRuangMap, bi
   const totalValue = result.assets.reduce((sum, asset) => sum + (Number(asset.nilaiBuku) || 0) * (Number(asset.qty) || 1), 0);
 
   return (
-    <div className="fixed inset-0 z-[80] flex items-start justify-center bg-slate-950/50 p-4 pt-20 backdrop-blur-sm" onClick={onClose}>
-      <section className="w-full max-w-2xl overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-700 dark:bg-slate-900" onClick={event => event.stopPropagation()}>
+    <Dialog className="z-[80] flex items-start justify-center p-4 pt-20" onClick={onClose}>
+      <DialogOverlay onClick={onClose} />
+      <DialogContent
+        ref={dialogRef}
+        aria-labelledby="asset-assistant-title"
+        className="mt-0 max-w-2xl rounded-2xl border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900"
+        onClick={event => event.stopPropagation()}
+        onKeyDown={handleDialogKeyDown}
+      >
         <div className="flex items-center justify-between border-b border-slate-200 px-5 py-4 dark:border-slate-700">
           <div className="flex items-center gap-3">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary-600 text-white"><Sparkles className="h-5 w-5" /></div>
-            <div><h2 className="text-base font-bold text-slate-900 dark:text-white">AI Assistant Aset</h2><p className="text-xs text-slate-500 dark:text-slate-400">Pencarian cerdas berbasis data aplikasi</p></div>
+            <div><DialogTitle id="asset-assistant-title" className="text-base font-bold text-slate-900 dark:text-white">AI Assistant Aset</DialogTitle><p className="text-xs text-slate-500 dark:text-slate-400">Pencarian cerdas berbasis data aplikasi</p></div>
           </div>
           <button type="button" onClick={onClose} className="rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800" aria-label="Tutup"><X className="h-5 w-5" /></button>
         </div>
@@ -67,7 +106,7 @@ export default function AssetAssistant({ assets, jenisAsetMap, letakRuangMap, bi
           {result.assets.length > 30 && <p className="mt-3 text-center text-xs text-slate-500">Menampilkan 30 dari {result.assets.length} aset. Gunakan filter tambahan untuk mempersempit hasil.</p>}
           {query && result.assets.length === 0 && <div className="mt-5 flex items-start gap-2 rounded-xl bg-amber-50 p-3 text-xs text-amber-800 dark:bg-amber-950/30 dark:text-amber-200"><AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />Coba gunakan nama barang, ruangan, bidang, nomor seri, kondisi, atau tahun perolehan.</div>}
         </div>
-      </section>
-    </div>
+      </DialogContent>
+    </Dialog>
   );
 }

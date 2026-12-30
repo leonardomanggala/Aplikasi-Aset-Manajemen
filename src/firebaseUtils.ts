@@ -1,4 +1,4 @@
-import { db } from './firebase';
+import { db, firebaseReady } from './firebase';
 import { collection, doc, setDoc, updateDoc, getDocs, getDoc, writeBatch, onSnapshot, deleteField } from 'firebase/firestore';
 import { Asset, User } from './types';
 
@@ -18,16 +18,19 @@ const removeUndefined = (value: any): any => {
 };
 
 export const saveAssetToFirebase = async (asset: Asset) => {
+  await firebaseReady;
   const assetRef = doc(db, 'assets', asset.id);
   await setDoc(assetRef, removeUndefined(asset));
 };
 
 export const deleteAssetFromFirebase = async (assetId: string) => {
+  await firebaseReady;
   const assetRef = doc(db, 'assets', assetId);
   await setDoc(assetRef, { _deleted: true }, { merge: true }); // Soft delete
 };
 
 export const deleteAssetsFromFirebase = async (assetIds: string[]) => {
+  await firebaseReady;
   // Firestore batch limit is 500 operations. We need to chunk it.
   const chunkSize = 400;
   for (let i = 0; i < assetIds.length; i += chunkSize) {
@@ -42,6 +45,7 @@ export const deleteAssetsFromFirebase = async (assetIds: string[]) => {
 };
 
 export const syncAllAssetsToFirebase = async (assets: Asset[]) => {
+  await firebaseReady;
   // Firestore membatasi satu write batch hingga 500 operasi. Gunakan ukuran
   // 400 agar upload/import besar tetap tersimpan seluruhnya tanpa gagal diam-diam.
   const chunkSize = 400;
@@ -57,6 +61,7 @@ export const syncAllAssetsToFirebase = async (assets: Asset[]) => {
 };
 
 export const getAllAssetsFromFirebase = async (): Promise<Asset[]> => {
+  await firebaseReady;
   const querySnapshot = await getDocs(collection(db, 'assets'));
   const assets: Asset[] = [];
   querySnapshot.forEach((doc) => {
@@ -69,16 +74,19 @@ export const getAllAssetsFromFirebase = async (): Promise<Asset[]> => {
 };
 
 export const saveUserToFirebase = async (user: User) => {
+  await firebaseReady;
   const userRef = doc(db, 'users', user.id);
   await setDoc(userRef, user);
 };
 
 export const deleteUserFromFirebase = async (userId: string) => {
+  await firebaseReady;
   const userRef = doc(db, 'users', userId);
   await setDoc(userRef, { _deleted: true }, { merge: true });
 };
 
 export const syncAllUsersToFirebase = async (users: User[]) => {
+  await firebaseReady;
   const batch = writeBatch(db);
   users.forEach((user) => {
     const userRef = doc(db, 'users', user.id);
@@ -88,6 +96,7 @@ export const syncAllUsersToFirebase = async (users: User[]) => {
 };
 
 export const getAllUsersFromFirebase = async (): Promise<User[]> => {
+  await firebaseReady;
   const querySnapshot = await getDocs(collection(db, 'users'));
   const users: User[] = [];
   querySnapshot.forEach((doc) => {
@@ -100,6 +109,7 @@ export const getAllUsersFromFirebase = async (): Promise<User[]> => {
 };
 
 export const syncMasterDataToFirebase = async (data: Record<string, any>) => {
+  await firebaseReady;
   const docRef = doc(db, 'settings', 'masterData');
   try {
     await updateDoc(docRef, data);
@@ -118,6 +128,7 @@ export const updateMasterDataAtomic = async (
   addedOrUpdated: Record<string, string>, 
   deletedCodes: string[]
 ) => {
+  await firebaseReady;
   const docRef = doc(db, 'settings', 'masterData');
   const payload: Record<string, any> = {};
   
@@ -138,6 +149,7 @@ export const updateMasterDataAtomic = async (
 };
 
 export const getMasterDataFromFirebase = async (): Promise<Record<string, any> | null> => {
+  await firebaseReady;
   const docRef = doc(db, 'settings', 'masterData');
   const docSnap = await getDoc(docRef);
   if (docSnap.exists()) {
@@ -149,7 +161,9 @@ export const getMasterDataFromFirebase = async (): Promise<Record<string, any> |
 
 export const subscribeToAssets = (callback: (assets: Asset[]) => void) => {
   const q = collection(db, 'assets');
-  return onSnapshot(q, (querySnapshot) => {
+  let unsubscribe = () => {};
+  firebaseReady.then(() => {
+    unsubscribe = onSnapshot(q, (querySnapshot) => {
     const assets: Asset[] = [];
     querySnapshot.forEach((doc) => {
       const data = doc.data() as Asset;
@@ -157,13 +171,17 @@ export const subscribeToAssets = (callback: (assets: Asset[]) => void) => {
         assets.push(data);
       }
     });
-    callback(assets);
-  });
+      callback(assets);
+    });
+  }).catch((error) => console.error('Gagal mengaktifkan listener aset:', error));
+  return () => unsubscribe();
 };
 
 export const subscribeToUsers = (callback: (users: User[]) => void) => {
   const q = collection(db, 'users');
-  return onSnapshot(q, (querySnapshot) => {
+  let unsubscribe = () => {};
+  firebaseReady.then(() => {
+    unsubscribe = onSnapshot(q, (querySnapshot) => {
     const users: User[] = [];
     querySnapshot.forEach((doc) => {
       const data = doc.data() as User;
@@ -171,17 +189,23 @@ export const subscribeToUsers = (callback: (users: User[]) => void) => {
         users.push(data);
       }
     });
-    callback(users);
-  });
+      callback(users);
+    });
+  }).catch((error) => console.error('Gagal mengaktifkan listener pengguna:', error));
+  return () => unsubscribe();
 };
 
 export const subscribeToMasterData = (callback: (data: Record<string, any> | null) => void) => {
   const docRef = doc(db, 'settings', 'masterData');
-  return onSnapshot(docRef, (docSnap) => {
+  let unsubscribe = () => {};
+  firebaseReady.then(() => {
+    unsubscribe = onSnapshot(docRef, (docSnap) => {
     if (docSnap.exists()) {
       callback(docSnap.data());
     } else {
       callback(null);
     }
-  });
+    });
+  }).catch((error) => console.error('Gagal mengaktifkan listener master data:', error));
+  return () => unsubscribe();
 };

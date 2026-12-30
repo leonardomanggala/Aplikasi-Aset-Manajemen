@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect, useRef } from 'react';
+import React, { lazy, Suspense, useState, useEffect, useRef } from 'react';
 import { 
   Asset, 
   User, 
@@ -39,15 +39,15 @@ import {
   syncAllUsersToFirebase,
   syncMasterDataToFirebase
 } from './firebaseUtils';
-import DashboardTab from './components/DashboardTab';
-import AssetListTab from './components/AssetListTab';
-import QrScanTab from './components/QrScanTab';
-import BulkImportTab from './components/BulkImportTab';
-import MasterDataTab from './components/MasterDataTab';
-import AccountSettingsTab from './components/AccountSettingsTab';
-import ReportsTab from './components/ReportsTab';
-import AssetModal from './components/AssetModal';
-import AssetAssistant from './components/AssetAssistant';
+const DashboardTab = lazy(() => import('./components/DashboardTab'));
+const AssetListTab = lazy(() => import('./components/AssetListTab'));
+const QrScanTab = lazy(() => import('./components/QrScanTab'));
+const BulkImportTab = lazy(() => import('./components/BulkImportTab'));
+const MasterDataTab = lazy(() => import('./components/MasterDataTab'));
+const AccountSettingsTab = lazy(() => import('./components/AccountSettingsTab'));
+const ReportsTab = lazy(() => import('./components/ReportsTab'));
+const AssetModal = lazy(() => import('./components/AssetModal'));
+const AssetAssistant = lazy(() => import('./components/AssetAssistant'));
 import Login from './components/Login';
 import { Button } from './components/ui/button';
 import { Badge } from './components/ui/badge';
@@ -311,7 +311,7 @@ export default function App() {
     if (cached !== null) {
       return cached === 'dark';
     }
-    return true;
+    return false;
   });
 
   useEffect(() => {
@@ -823,12 +823,15 @@ export default function App() {
             <h1 className="font-bold text-slate-900 dark:text-white tracking-tight text-sm">SIMAS Gereja</h1>
           </div>
         </div>
-        <button 
+        <Button
+          variant="ghost"
+          size="icon"
           onClick={() => setIsMobileMenuOpen(true)}
+          aria-label="Buka menu navigasi"
           className="p-2 -mr-2 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg"
         >
           <Menu className="w-6 h-6" />
-        </button>
+        </Button>
       </div>
 
       {/* Mobile Sidebar Overlay */}
@@ -860,36 +863,39 @@ export default function App() {
             </div>
           )}
           {isSidebarCollapsed && !isMobileMenuOpen && (
-            <div className="w-9 h-9 mx-auto bg-primary-500 rounded-lg flex items-center justify-center text-white shadow-lg shadow-primary-500/20 shrink-0 cursor-pointer" onClick={toggleSidebar} title="SIMAS Gereja (Perbesar)">
+            <Button type="button" variant="ghost" size="icon" className="w-9 h-9 mx-auto bg-primary-500 rounded-lg flex items-center justify-center text-white shadow-lg shadow-primary-500/20 shrink-0 cursor-pointer" onClick={toggleSidebar} title="SIMAS Gereja (Perbesar)" aria-label="Perbesar sidebar">
               {appLogo ? (
                 <img src={appLogo} alt="Logo" className="w-full h-full rounded-lg object-contain bg-white" />
               ) : (
                 <Church className="w-5 h-5" />
               )}
-            </div>
+            </Button>
           )}
           
           {/* Close button for mobile */}
-          <button 
-            type="button"
+          <Button
+            variant="ghost"
+            size="icon"
             onClick={() => setIsMobileMenuOpen(false)}
+            aria-label="Tutup menu navigasi"
             className="md:hidden p-1.5 text-slate-500 hover:text-slate-300 rounded-lg hover:bg-slate-800/50"
           >
             <X className="w-5 h-5" />
-          </button>
+          </Button>
 
         </div>
 
         {/* Desktop sidebar resize control: floating on the navigation edge */}
-        <button
-          type="button"
+        <Button
+          variant="ghost"
+          size="icon"
           onClick={toggleSidebar}
           className="hidden md:flex absolute top-1/2 -right-3 -translate-y-1/2 z-20 items-center justify-center w-6 h-10 rounded-full bg-slate-900 hover:bg-slate-800 text-slate-400 hover:text-slate-100 border border-slate-700 shadow-lg transition-colors"
           title={isSidebarCollapsed ? "Expand Sidebar (Perbesar menu)" : "Collapse Sidebar (Kecilkan menu)"}
           aria-label={isSidebarCollapsed ? "Perbesar sidebar" : "Kecilkan sidebar"}
         >
           {isSidebarCollapsed ? <ChevronRight className="w-4 h-4" /> : <ChevronLeft className="w-4 h-4" />}
-        </button>
+        </Button>
 
         {/* Sidebar Menu sections */}
         <nav className="sidebar-content flex-1 p-3 space-y-1.5 overflow-y-auto">
@@ -1196,6 +1202,7 @@ export default function App() {
               exit={{ opacity: 0, y: -10 }}
               transition={{ duration: 0.2 }}
             >
+              <Suspense fallback={<div className="rounded-xl border border-slate-200 bg-white p-6 text-sm text-slate-500">Memuat tampilan...</div>}>
               {activeTab === 'dashboard' && (
                 <DashboardTab
                   assets={assets}
@@ -1292,6 +1299,7 @@ export default function App() {
                   setAppLogo={handleAppLogoChange}
                 />
               )}
+              </Suspense>
             </motion.div>
           </AnimatePresence>
         </main>

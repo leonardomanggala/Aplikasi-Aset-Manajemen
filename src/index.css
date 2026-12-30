@@ -549,6 +549,18 @@ html.dark #login-container .bg-card {
   background-color: #141418 !important;
 }
 html:not(.dark) .shadcn-sidebar .sidebar-menu-description { color: #64748b !important; }
+
+/* Respect users who prefer less motion across both themes. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
 html:not(.dark) .shadcn-sidebar nav > button[class*="bg-primary-500/10"] {
   background: #2B4C3C !important;
   color: #ffffff !important;
