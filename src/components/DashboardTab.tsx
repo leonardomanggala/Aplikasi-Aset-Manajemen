@@ -26,6 +26,8 @@ import {
   BIDANG_MAP
 } from '../types';
 import { ShieldAlert, TrendingDown, ClipboardList, Wallet, Sparkles, TrendingUp, X } from 'lucide-react';
+import { Button } from './ui/button';
+import { Card } from './ui/card';
 
 const COLORS = {
   BAIK: '#10b981',        // Emerald 500
@@ -48,6 +50,8 @@ export default function DashboardTab({ assets, onSelectAsset, jenisAsetMap, bida
   const activeBidangMap = propsBidangMap || BIDANG_MAP;
   
   const [activeModal, setActiveModal] = useState<'bookValue' | 'depreciation' | 'damaged' | null>(null);
+  const [showAllCategories, setShowAllCategories] = useState(false);
+  const [showAllBidang, setShowAllBidang] = useState(false);
 
   const modalAssets = useMemo(() => {
     if (!activeModal) return [];
@@ -279,52 +283,75 @@ export default function DashboardTab({ assets, onSelectAsset, jenisAsetMap, bida
     1
   );
 
+  const visibleCategories = stats.categoryDistribution
+    .filter(item => item.originalValue > 0 || item.bookValue > 0)
+    .sort((a, b) => b.bookValue - a.bookValue)
+    .slice(0, showAllCategories ? undefined : 8);
+  const visibleBidang = stats.bidangDistribution
+    .filter(item => item.value > 0)
+    .slice(0, showAllBidang ? undefined : 8);
+
   return (
     <div id="dashboard-container" className="simas-dashboard space-y-7">
       {/* Summary KPI Cards */}
+      <section aria-labelledby="dashboard-summary-title">
+      <div className="mb-3 flex items-end justify-between gap-3"><div><p className="text-xs font-medium text-slate-500">Ringkasan</p><h2 id="dashboard-summary-title" className="text-base font-semibold text-slate-900">Kondisi aset saat ini</h2></div><span className="text-xs text-slate-500">Diperbarui otomatis</span></div>
       <div className="grid grid-cols-[repeat(auto-fit,minmax(220px,1fr))] gap-4">
         {/* Card 1: Total Units */}
-        <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm transition hover:shadow-md">
+        <Card className="bg-white p-4 transition hover:shadow-md">
           <div className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Jumlah Unit</div>
           <div className="mt-2 text-2xl font-bold text-slate-900">{stats.totalUnits.toLocaleString('id-ID')}</div>
-        </div>
+        </Card>
 
         {/* Card 2: Original Cost */}
-        <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm transition hover:shadow-md">
+        <Card className="bg-white p-4 transition hover:shadow-md">
           <div className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Harga Perolehan</div>
           <div className="mt-2 text-xl font-bold text-primary-600">{formatRupiah(stats.totalOriginalValue)}</div>
-        </div>
+        </Card>
 
         {/* Card 3: Book Value */}
-        <div 
+        <Card 
           onClick={() => setActiveModal('bookValue')}
-          className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm transition hover:shadow-md cursor-pointer"
+          onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); setActiveModal('bookValue'); } }}
+          role="button"
+          tabIndex={0}
+          aria-label="Buka detail nilai buku"
+          className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm transition hover:shadow-md cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
         >
           <div className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Nilai Buku</div>
           <div className="mt-2 text-xl font-bold text-emerald-600">{formatRupiah(stats.totalBookValue)}</div>
-        </div>
+        </Card>
 
         {/* Card 4: Depreciation per year */}
-        <div 
+        <Card 
           onClick={() => setActiveModal('depreciation')}
-          className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm transition hover:shadow-md cursor-pointer"
+          onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); setActiveModal('depreciation'); } }}
+          role="button"
+          tabIndex={0}
+          aria-label="Buka detail penyusutan"
+          className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm transition hover:shadow-md cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
         >
           <div className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Akumulasi Penyusutan</div>
           <div className="mt-2 text-xl font-bold text-amber-600">{formatRupiah(stats.totalDepreciationYear)}</div>
-        </div>
+        </Card>
 
         {/* Card 5: Damaged Assets */}
-        <div 
+        <Card 
           onClick={() => setActiveModal('damaged')}
-          className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm transition hover:shadow-md cursor-pointer"
+          onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); setActiveModal('damaged'); } }}
+          role="button"
+          tabIndex={0}
+          aria-label="Buka daftar aset rusak"
+          className="bg-white rounded-xl border border-slate-200 p-4 shadow-sm transition hover:shadow-md cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary-500"
         >
           <div className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Aset Rusak</div>
           <div className="mt-2 text-2xl font-bold text-rose-600">{stats.totalRusak.toLocaleString('id-ID')}</div>
-        </div>
+        </Card>
       </div>
+      </section>
 
       {/* Recharts Visualizations */}
-      <div className="space-y-6">
+      <section aria-labelledby="dashboard-analysis-title" className="space-y-3"><div><p className="text-xs font-medium text-slate-500">Analisis</p><h2 id="dashboard-analysis-title" className="text-base font-semibold text-slate-900">Nilai dan distribusi aset</h2></div><div className="space-y-6">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
           {/* Two-column chart row: category and ministry */}
           <div className="w-full self-start h-fit bg-white p-5 md:p-6 rounded-xl border border-slate-200 shadow-sm lg:order-1">
@@ -335,8 +362,7 @@ export default function DashboardTab({ assets, onSelectAsset, jenisAsetMap, bida
             </div>
           </div>
           <div className="max-h-[28rem] overflow-y-auto pr-1 space-y-3 mt-2">
-            {stats.categoryDistribution
-              .filter(item => item.originalValue > 0 || item.bookValue > 0)
+            {visibleCategories
               .map((item) => {
                 const originalWidth = item.originalValue > 0 ? Math.max((item.originalValue / maxCategoryValue) * 100, 2) : 0;
                 const bookWidth = item.bookValue > 0 ? Math.max((item.bookValue / maxCategoryValue) * 100, 2) : 0;
@@ -369,6 +395,7 @@ export default function DashboardTab({ assets, onSelectAsset, jenisAsetMap, bida
               <span className="inline-flex items-center gap-1"><i className="w-2 h-2 rounded-full bg-slate-300" />Perolehan</span>
               <span className="inline-flex items-center gap-1 text-primary-500"><i className="w-2 h-2 rounded-full bg-primary-500" />Nilai Buku</span>
             </div>
+            {stats.categoryDistribution.filter(item => item.originalValue > 0 || item.bookValue > 0).length > 8 && <Button type="button" variant="ghost" size="sm" className="mt-2 h-8 px-2 text-xs text-primary-600" onClick={() => setShowAllCategories(value => !value)}>{showAllCategories ? 'Tampilkan ringkas' : 'Lihat semua kategori'}</Button>}
           </div>
           </div>
 
@@ -379,7 +406,7 @@ export default function DashboardTab({ assets, onSelectAsset, jenisAsetMap, bida
               <p className="text-xs text-slate-400 mb-4">Total nilai buku berdasarkan bidang fungsional</p>
             </div>
             <div className="max-h-[28rem] overflow-y-auto pr-1 space-y-3 mt-2">
-              {stats.bidangDistribution.map((item, index) => {
+              {visibleBidang.map((item, index) => {
                 const width = item.value > 0 ? Math.max((item.value / maxBidangBookValue) * 100, 2) : 0;
                 const colors = ['#2B4C3C', '#476A57', '#638C73', '#93B69F', '#f59e0b', '#ef4444', '#ec4899', '#14b8a6'];
                 return (
@@ -394,6 +421,7 @@ export default function DashboardTab({ assets, onSelectAsset, jenisAsetMap, bida
                   </div>
                 );
               })}
+              {stats.bidangDistribution.filter(item => item.value > 0).length > 8 && <Button type="button" variant="ghost" size="sm" className="mt-2 h-8 px-2 text-xs text-primary-600" onClick={() => setShowAllBidang(value => !value)}>{showAllBidang ? 'Tampilkan ringkas' : 'Lihat semua bidang'}</Button>}
             </div>
           </div>
 
@@ -593,10 +621,10 @@ export default function DashboardTab({ assets, onSelectAsset, jenisAsetMap, bida
 
         </div>
 
-      </div>
+      </div></section>
 
       {/* Rekapitulasi Nilai per Kategori Aset */}
-      <div className="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden">
+      <section aria-labelledby="dashboard-followup-title"><div className="mb-3"><p className="text-xs font-medium text-slate-500">Tindak lanjut</p><h2 id="dashboard-followup-title" className="text-base font-semibold text-slate-900">Detail untuk pemeriksaan operator</h2></div><div className="bg-white rounded-xl shadow-sm border border-slate-100 overflow-hidden">
         <div className="p-5 border-b border-slate-100 flex flex-col md:flex-row justify-between items-start md:items-center gap-2">
           <div className="flex items-center gap-2">
             <div className="p-2 bg-indigo-50 text-indigo-600 rounded-lg">
@@ -608,7 +636,8 @@ export default function DashboardTab({ assets, onSelectAsset, jenisAsetMap, bida
             </div>
           </div>
         </div>
-        <div className="overflow-x-auto">
+        <p className="px-4 pt-3 text-xs text-slate-500 sm:hidden">Geser tabel ke samping untuk melihat kolom lainnya.</p>
+        <div className="overflow-x-auto" aria-label="Rekapitulasi aset yang dapat digeser secara horizontal">
           <table className="min-w-full divide-y divide-slate-100 text-left">
             <thead className="bg-slate-50 text-[10px] font-bold text-slate-500 uppercase tracking-wider">
               <tr>
@@ -672,7 +701,9 @@ export default function DashboardTab({ assets, onSelectAsset, jenisAsetMap, bida
             Tidak ada aset yang mendekati akhir umur manfaat saat ini. Semua dalam periode sisa umur normal.
           </div>
         ) : (
-          <div className="overflow-x-auto">
+          <>
+          <p className="px-4 pt-3 text-xs text-slate-500 sm:hidden">Geser tabel ke samping untuk melihat kolom lainnya.</p>
+          <div className="overflow-x-auto" aria-label="Daftar aset mendekati akhir umur yang dapat digeser secara horizontal">
             <table className="min-w-full divide-y divide-slate-100 text-left">
               <thead className="bg-slate-50 text-[10px] font-bold text-slate-500 uppercase tracking-wider">
                 <tr>
@@ -726,8 +757,9 @@ export default function DashboardTab({ assets, onSelectAsset, jenisAsetMap, bida
               </tbody>
             </table>
           </div>
+          </>
         )}
-      </div>
+      </div></section>
 
       {/* Detail Modal */}
       {activeModal && (

@@ -5,6 +5,14 @@
 
 @theme {
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --color-action: #2B4C3C;
+  --color-action-hover: #234032;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f8fafc;
+  --color-border: #e2e8f0;
+  --color-success: #059669;
+  --color-warning: #d97706;
+  --color-danger: #dc2626;
   --font-mono: "Inter", ui-sans-serif, system-ui, sans-serif;
 
   --color-primary-50: #f1f6f3;
@@ -241,6 +249,24 @@ h1, h2, h3, h4, .font-display {
 }
 .simas-sidebar .ring-primary-500\/30 {
   --tw-ring-color: rgb(43 76 60 / .35) !important;
+}
+
+/* UI/UX Pro Max baseline: keep operational controls readable and calm. */
+.simas-sidebar nav > button,
+.simas-sidebar nav .space-y-1 > button,
+.simas-sidebar nav .space-y-1 .overflow-hidden button {
+  font-size: 14px;
+  line-height: 1.35;
+}
+
+.simas-dashboard h3 {
+  text-transform: none;
+  letter-spacing: -0.01em;
+}
+
+.simas-dashboard .text-\[9px\],
+.simas-dashboard .text-\[10px\] {
+  letter-spacing: 0;
 }
 .simas-dashboard .bg-white {
   border-radius: 1rem;
