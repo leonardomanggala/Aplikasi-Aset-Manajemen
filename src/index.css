@@ -603,3 +603,69 @@ html:not(.dark) .shadcn-sidebar nav button[class*="bg-primary-800"] .bg-slate-80
   background: #ffffff !important;
   color: #334155 !important;
 }
+
+/* Final sidebar contract: shadcn-like menu states that stay legible in both themes. */
+.shadcn-sidebar {
+  --sidebar-background: #141418;
+  --sidebar-foreground: #e5e7eb;
+  --sidebar-muted: #94a3b8;
+  --sidebar-border: #26364b;
+  --sidebar-accent: #202d26;
+  --sidebar-primary: #2B4C3C;
+  background: var(--sidebar-background) !important;
+  color: var(--sidebar-foreground) !important;
+  border-color: var(--sidebar-border) !important;
+}
+.shadcn-sidebar .sidebar-header,
+.shadcn-sidebar .sidebar-footer { border-color: var(--sidebar-border) !important; }
+.shadcn-sidebar .sidebar-menu-title { font-size: .875rem; line-height: 1.25rem; font-weight: 600; }
+.shadcn-sidebar .sidebar-menu-description { color: var(--sidebar-muted) !important; font-size: .6875rem !important; line-height: 1rem; font-weight: 400; }
+.shadcn-sidebar nav > button,
+.shadcn-sidebar nav .space-y-1 > button,
+.shadcn-sidebar nav .space-y-1 .overflow-hidden button {
+  min-height: 2.75rem;
+  color: var(--sidebar-foreground) !important;
+  border: 1px solid transparent;
+  box-shadow: none !important;
+}
+.shadcn-sidebar nav > button:hover,
+.shadcn-sidebar nav .space-y-1 > button:hover,
+.shadcn-sidebar nav .space-y-1 .overflow-hidden button:hover {
+  background: var(--sidebar-accent) !important;
+  color: #f8fafc !important;
+  border-color: color-mix(in srgb, var(--sidebar-border) 70%, transparent) !important;
+}
+.shadcn-sidebar nav button[class*="bg-primary-500/10"] {
+  background: var(--sidebar-primary) !important;
+  color: #ffffff !important;
+  border-color: transparent !important;
+  box-shadow: 0 6px 16px rgb(43 76 60 / .2) !important;
+}
+.shadcn-sidebar nav button[class*="bg-primary-500/10"] .sidebar-menu-description,
+.shadcn-sidebar nav button[class*="bg-primary-500/10"] svg { color: #ffffff !important; }
+.shadcn-sidebar nav button[class*="bg-primary-800"] {
+  background: #1c2f25 !important;
+  color: #e5f4e8 !important;
+  border-left: 2px solid #93b69f !important;
+}
+.shadcn-sidebar .sidebar-group-label { color: var(--sidebar-muted) !important; font-size: .75rem !important; letter-spacing: 0 !important; text-transform: none; }
+.shadcn-sidebar .sidebar-footer select { color: var(--sidebar-foreground) !important; background: #1b1d23 !important; border-color: var(--sidebar-border) !important; }
+.shadcn-sidebar > button[aria-label] { background: #1b1d23 !important; color: var(--sidebar-foreground) !important; border-color: var(--sidebar-border) !important; }
+
+html:not(.dark) .shadcn-sidebar {
+  --sidebar-background: #f8fafc;
+  --sidebar-foreground: #1f2937;
+  --sidebar-muted: #64748b;
+  --sidebar-border: #e2e8f0;
+  --sidebar-accent: #e8f2eb;
+  --sidebar-primary: #2B4C3C;
+  box-shadow: 1px 0 18px rgb(15 23 42 / .08) !important;
+}
+html:not(.dark) .shadcn-sidebar nav > button:hover,
+html:not(.dark) .shadcn-sidebar nav .space-y-1 > button:hover,
+html:not(.dark) .shadcn-sidebar nav .space-y-1 .overflow-hidden button:hover { color: #16281f !important; }
+html:not(.dark) .shadcn-sidebar nav button[class*="bg-primary-500/10"] .sidebar-menu-description { color: #e2e8f0 !important; }
+html:not(.dark) .shadcn-sidebar nav button[class*="bg-primary-800"] { background: #e8f2eb !important; color: #16281f !important; border-left-color: #2B4C3C !important; }
+html:not(.dark) .shadcn-sidebar .sidebar-footer { background: #f8fafc !important; }
+html:not(.dark) .shadcn-sidebar .sidebar-footer select,
+html:not(.dark) .shadcn-sidebar > button[aria-label] { background: #ffffff !important; color: #1f2937 !important; border-color: #cbd5e1 !important; }

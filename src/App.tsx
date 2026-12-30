@@ -51,6 +51,7 @@ const AssetAssistant = lazy(() => import('./components/AssetAssistant'));
 import Login from './components/Login';
 import { Button } from './components/ui/button';
 import { Badge } from './components/ui/badge';
+import { Sidebar } from './components/ui/sidebar';
 import { motion, AnimatePresence } from 'motion/react';
 
 import { 
@@ -843,7 +844,7 @@ export default function App() {
       )}
 
       {/* 1. Left Sidebar Navigation Panel */}
-      <aside className={`simas-sidebar shadcn-sidebar relative fixed inset-y-0 left-0 z-50 transform ${isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full'} md:relative md:translate-x-0 w-72 md:w-auto ${isSidebarCollapsed ? 'md:w-16' : 'md:w-56'} bg-slate-950 flex flex-col border-r border-slate-800/50 text-slate-300 shrink-0 select-none md:sticky md:top-0 h-screen transition-all duration-300 ease-in-out shadow-2xl shadow-slate-950/20`}>
+      <Sidebar className={`simas-sidebar shadcn-sidebar relative fixed inset-y-0 left-0 z-50 transform ${isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full'} md:relative md:translate-x-0 w-72 md:w-auto ${isSidebarCollapsed ? 'md:w-16' : 'md:w-56'} bg-slate-950 flex flex-col border-r border-slate-800/50 text-slate-300 shrink-0 select-none md:sticky md:top-0 h-screen transition-all duration-300 ease-in-out shadow-2xl shadow-slate-950/20`}>
         
         {/* Sidebar Header Brand segment */}
         <div className={`sidebar-header h-16 ${isSidebarCollapsed ? 'px-2' : 'px-4'} border-b border-slate-800/50 flex items-center justify-between transition-all`}>
@@ -1109,7 +1110,7 @@ export default function App() {
           </div>
         )}
 
-      </aside>
+      </Sidebar>
 
       {/* 2. Right Main Layout Viewport Content */}
       <div className="flex-1 flex flex-col min-w-0 overflow-y-auto">
